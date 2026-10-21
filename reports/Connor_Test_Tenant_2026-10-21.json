@@ -1,0 +1,220 @@
+{
+  "generated": "2026-10-21T19:27:17.318000+00:00",
+  "client": "Connor Test Tenant",
+  "tenant_id": "271b247b-f263-4c21-96bd-ad1e9cf3e8f6",
+  "check_status": {
+    "MFA": "ok",
+    "Admin Roles": "ok",
+    "Guest Accounts": "ok",
+    "Email Authentication": "skipped: no custom domains in tenant",
+    "Secure Score": "ok"
+  },
+  "summary": {
+    "Critical": 2,
+    "High": 1,
+    "Medium": 3
+  },
+  "findings": [
+    {
+      "check": "MFA + Admin Roles",
+      "severity": "Critical",
+      "title": "1 Global Administrator account(s) have no MFA",
+      "detail": "A single phished or guessed password on these accounts gives an attacker full control of the entire tenant.",
+      "affected": [
+        "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com (Global Administrator)"
+      ],
+      "remediation": "Register MFA on these accounts immediately, preferably phishing-resistant (FIDO2 security key or Authenticator passkey)."
+    },
+    {
+      "check": "MFA",
+      "severity": "Critical",
+      "title": "2 user(s) have no MFA method registered",
+      "detail": "These accounts can be signed into with a password alone.",
+      "affected": [
+        "BhogeswarK@warrior4GOD9outlook.onmicrosoft.com",
+        "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com"
+      ],
+      "remediation": "Require these users to register Microsoft Authenticator, then enforce MFA via Security Defaults or Conditional Access."
+    },
+    {
+      "check": "MFA + Admin Roles",
+      "severity": "High",
+      "title": "1 admin account(s) have no MFA",
+      "detail": "These accounts hold administrative roles and can be signed into with a password alone.",
+      "affected": [
+        "BhogeswarK@warrior4GOD9outlook.onmicrosoft.com (Attribute Definition Reader)"
+      ],
+      "remediation": "Register MFA on these accounts, and confirm each role is still needed."
+    },
+    {
+      "check": "Admin Roles",
+      "severity": "Medium",
+      "title": "Only one Global Administrator",
+      "detail": "If this account is locked out or compromised, no one can recover the tenant.",
+      "affected": [
+        "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com"
+      ],
+      "remediation": "Add a second Global Admin, ideally a cloud-only break-glass account with a long random password stored securely."
+    },
+    {
+      "check": "Guest Accounts",
+      "severity": "Medium",
+      "title": "1 guest account(s) in the tenant",
+      "detail": "External users can access shared files, Teams, and sites. Each one should have a current business reason.",
+      "affected": [
+        "External User <ExtUser@testemail.com>"
+      ],
+      "remediation": "Review each guest with the client and remove any that are no longer needed. Consider enabling Entra guest access reviews."
+    },
+    {
+      "check": "Guest Accounts",
+      "severity": "Medium",
+      "title": "1 guest invitation(s) never accepted after 30+ days",
+      "detail": "Unredeemed invitations are clutter at best, and at worst a link someone else could redeem.",
+      "affected": [
+        "ExtUser@testemail.com (invited 198 days ago)"
+      ],
+      "remediation": "Delete guest accounts whose invitations were never accepted."
+    }
+  ],
+  "passes": {
+    "MFA": [
+      "Security Defaults are enabled, so MFA is enforced tenant-wide"
+    ],
+    "Admin Roles": [
+      "No guest accounts hold admin roles"
+    ],
+    "Secure Score": [
+      "Microsoft Secure Score is 89%, above the 70% target"
+    ]
+  },
+  "details": {
+    "MFA": {
+      "security_defaults": true,
+      "rows": [
+        [
+          "BhogeswarK@warrior4GOD9outlook.onmicrosoft.com",
+          "NO MFA",
+          "password"
+        ],
+        [
+          "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com",
+          "NO MFA",
+          "password"
+        ]
+      ],
+      "findings": [
+        {
+          "check": "MFA",
+          "severity": "Critical",
+          "title": "2 user(s) have no MFA method registered",
+          "detail": "These accounts can be signed into with a password alone.",
+          "affected": [
+            "BhogeswarK@warrior4GOD9outlook.onmicrosoft.com",
+            "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com"
+          ],
+          "remediation": "Require these users to register Microsoft Authenticator, then enforce MFA via Security Defaults or Conditional Access."
+        }
+      ]
+    },
+    "Admin Roles": {
+      "roles": {
+        "Attribute Definition Reader": [
+          {
+            "@odata.type": "#microsoft.graph.user",
+            "displayName": "BhogeswarK Kalita",
+            "userPrincipalName": "BhogeswarK@warrior4GOD9outlook.onmicrosoft.com",
+            "userType": "Member"
+          }
+        ],
+        "Global Administrator": [
+          {
+            "@odata.type": "#microsoft.graph.user",
+            "displayName": "Connor McCord",
+            "userPrincipalName": "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com",
+            "userType": "Member"
+          }
+        ]
+      },
+      "global_admins": [
+        "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com"
+      ],
+      "findings": [
+        {
+          "check": "Admin Roles",
+          "severity": "Medium",
+          "title": "Only one Global Administrator",
+          "detail": "If this account is locked out or compromised, no one can recover the tenant.",
+          "affected": [
+            "warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com"
+          ],
+          "remediation": "Add a second Global Admin, ideally a cloud-only break-glass account with a long random password stored securely."
+        }
+      ]
+    },
+    "Guest Accounts": {
+      "rows": [
+        [
+          "External User",
+          "ExtUser@testemail.com",
+          "PendingAcceptance",
+          198
+        ]
+      ],
+      "findings": [
+        {
+          "check": "Guest Accounts",
+          "severity": "Medium",
+          "title": "1 guest account(s) in the tenant",
+          "detail": "External users can access shared files, Teams, and sites. Each one should have a current business reason.",
+          "affected": [
+            "External User <ExtUser@testemail.com>"
+          ],
+          "remediation": "Review each guest with the client and remove any that are no longer needed. Consider enabling Entra guest access reviews."
+        },
+        {
+          "check": "Guest Accounts",
+          "severity": "Medium",
+          "title": "1 guest invitation(s) never accepted after 30+ days",
+          "detail": "Unredeemed invitations are clutter at best, and at worst a link someone else could redeem.",
+          "affected": [
+            "ExtUser@testemail.com (invited 198 days ago)"
+          ],
+          "remediation": "Delete guest accounts whose invitations were never accepted."
+        }
+      ]
+    },
+    "Email Authentication": {
+      "domains": [],
+      "findings": []
+    },
+    "Secure Score": {
+      "available": true,
+      "current": 50.0,
+      "max": 56.0,
+      "percent": 89,
+      "date": "2026-10-21",
+      "top_actions": [
+        {
+          "title": "Ensure user consent to apps accessing company data on their behalf is not allowed",
+          "missing_points": 4.0,
+          "category": "Identity",
+          "remediation": "Go to Microsoft Entra ID &gt; Enterprise applications &gt; Consent and permissions. Go to Consent and permissions&nbsp;Select &ldquo;Allow user consent for apps from verified publishers, for selected permissions (Recommended)&ldquo; to follow Microsoft&rsquo;s best practice. Learn more&nbsp;Configure the low-impact permissions that users are allowed to consent to. Click &ldquo;Select permissions to classify as low impact&rdquo;. Learn more&nbsp;Optionally, you can help your users to consent to apps that require admin consent by setting up the admin consent workflow. This step is recommended but not required to get full score. Learn how to configure the admin consent workflow&nbsp;"
+        },
+        {
+          "title": "Designate more than one global admin",
+          "missing_points": 1.0,
+          "category": "Identity",
+          "remediation": "Assign more than one user a global administrator role in your organization. Go to Microsoft Entra ID &gt; Roles and administrators and select the Global administrator role in the table. Then click Add assignments. Go to the Global administrator role in Microsoft Entra ID&nbsp;"
+        },
+        {
+          "title": "Use least privileged administrative roles",
+          "missing_points": 1.0,
+          "category": "Identity",
+          "remediation": "Identify the users in your organization with a persistent global administrator role assigned. Go to Microsoft Entra ID&gt; Roles and administrators and select the Global administrator role in the table. Identify the global admins you want to reassign to a different role. Go to Roles and administrators in Microsoft Entra ID&nbsp;Assign these users to roles where they can complete necessary tasks with the least amount of privilege required. For example, if a user is primarily responsible for Exchange Online administration, they should be assigned that role instead of global administrator. Be sure to have at least two global admins designated to allow for full access to the network if one of the accounts is locked out or compromised. Check out this overview of available limited administrative roles&nbsp;After these persistent global admins have been reassigned new roles, return to Roles and administrators and select the Global administrator role. Select the users that no longer need persistent access and then click Remove. Go to Roles and administrators in Microsoft Entra ID&nbsp;Emergency access accounts: If the only other global admin accounts your organization has set up are for \"break-glass\" scenarios, which are ineligible for role reassignment, we recommend that you set the status of this action to &ldquo;Risk accepted&rdquo;. Learn more about emergency access accounts&nbsp;"
+        }
+      ],
+      "findings": []
+    }
+  }
+}

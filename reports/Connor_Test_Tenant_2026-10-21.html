@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>M365 Security Audit - Connor Test Tenant</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2933; max-width: 900px;
+         margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  h1 { margin-bottom: 4px; }
+  h2 { border-bottom: 2px solid #e4e7eb; padding-bottom: 6px; margin-top: 40px; }
+  .meta { color: #616e7c; font-size: 14px; }
+  .exec { background: #f8fafc; border: 1px solid #e4e7eb; border-radius: 8px;
+          padding: 16px 20px; margin-top: 24px; }
+  .exec p { margin: 6px 0; }
+  .cards { display: flex; gap: 16px; margin: 24px 0; }
+  .card { flex: 1; border-radius: 8px; padding: 16px; text-align: center; color: #fff; }
+  .card .num { font-size: 36px; font-weight: 700; }
+  .Critical { background: #b42318; }
+  .High { background: #dc6803; }
+  .Medium { background: #ca8504; }
+  .finding { border: 1px solid #e4e7eb; border-left: 6px solid; border-radius: 6px;
+             padding: 14px 18px; margin: 16px 0; page-break-inside: avoid; }
+  .finding.sev-Critical { border-left-color: #b42318; }
+  .finding.sev-High { border-left-color: #dc6803; }
+  .finding.sev-Medium { border-left-color: #ca8504; }
+  .badge { display: inline-block; color: #fff; font-size: 12px; font-weight: 600;
+           padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .finding h3 { display: inline; font-size: 17px; }
+  .check-name { color: #616e7c; font-size: 13px; }
+  .fix { background: #f0f7ff; border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
+  .passes { list-style: none; padding-left: 0; }
+  .passes li { padding: 6px 0; border-bottom: 1px solid #f0f2f4; }
+  .passes li::before { content: "\2713"; color: #067647; font-weight: 700; margin-right: 10px; }
+  .pass-group { font-weight: 600; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e7eb; }
+  .ok { color: #067647; font-weight: 600; }
+  .notok { color: #b54708; }
+  @media print { body { margin: 0; } .card, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+
+<h1>Microsoft 365 Security Audit</h1>
+<div class="meta">
+  <strong>Connor Test Tenant</strong> &middot; October 21, 2026 &middot; Tenant 271b247b-f263-4c21-96bd-ad1e9cf3e8f6
+</div>
+
+<div class="exec">
+  <strong>Executive Summary</strong>
+  <p>This audit found 6 issue(s) that need attention: 2 critical, 1 high, 3 medium.</p><p>The most urgent: 1 Global Administrator account(s) have no MFA. A single phished or guessed password on these accounts gives an attacker full control of the entire tenant.</p><p>Critical issues should be fixed immediately. They can lead directly to account takeover or data loss.</p><p>High-priority issues should be addressed within 30 days.</p><p>Medium-priority issues should be reviewed as part of routine maintenance.</p>
+</div>
+
+<h2>Summary</h2>
+<div class="cards">
+  
+  <div class="card Critical">
+    <div class="num">2</div>
+    <div>Critical</div>
+  </div>
+  
+  <div class="card High">
+    <div class="num">1</div>
+    <div>High</div>
+  </div>
+  
+  <div class="card Medium">
+    <div class="num">3</div>
+    <div>Medium</div>
+  </div>
+  
+</div>
+
+<h2>Findings</h2>
+
+
+<div class="finding sev-Critical">
+  <span class="badge Critical">Critical</span>
+  <h3>1 Global Administrator account(s) have no MFA</h3>
+  <div class="check-name">MFA + Admin Roles</div>
+  <p>A single phished or guessed password on these accounts gives an attacker full control of the entire tenant.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com (Global Administrator)</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Register MFA on these accounts immediately, preferably phishing-resistant (FIDO2 security key or Authenticator passkey).</div>
+</div>
+
+<div class="finding sev-Critical">
+  <span class="badge Critical">Critical</span>
+  <h3>2 user(s) have no MFA method registered</h3>
+  <div class="check-name">MFA</div>
+  <p>These accounts can be signed into with a password alone.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>BhogeswarK@warrior4GOD9outlook.onmicrosoft.com</li><li>warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Require these users to register Microsoft Authenticator, then enforce MFA via Security Defaults or Conditional Access.</div>
+</div>
+
+<div class="finding sev-High">
+  <span class="badge High">High</span>
+  <h3>1 admin account(s) have no MFA</h3>
+  <div class="check-name">MFA + Admin Roles</div>
+  <p>These accounts hold administrative roles and can be signed into with a password alone.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>BhogeswarK@warrior4GOD9outlook.onmicrosoft.com (Attribute Definition Reader)</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Register MFA on these accounts, and confirm each role is still needed.</div>
+</div>
+
+<div class="finding sev-Medium">
+  <span class="badge Medium">Medium</span>
+  <h3>Only one Global Administrator</h3>
+  <div class="check-name">Admin Roles</div>
+  <p>If this account is locked out or compromised, no one can recover the tenant.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>warrior4GOD9_outlook.com#EXT#@warrior4GOD9outlook.onmicrosoft.com</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Add a second Global Admin, ideally a cloud-only break-glass account with a long random password stored securely.</div>
+</div>
+
+<div class="finding sev-Medium">
+  <span class="badge Medium">Medium</span>
+  <h3>1 guest account(s) in the tenant</h3>
+  <div class="check-name">Guest Accounts</div>
+  <p>External users can access shared files, Teams, and sites. Each one should have a current business reason.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>External User &lt;ExtUser@testemail.com&gt;</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Review each guest with the client and remove any that are no longer needed. Consider enabling Entra guest access reviews.</div>
+</div>
+
+<div class="finding sev-Medium">
+  <span class="badge Medium">Medium</span>
+  <h3>1 guest invitation(s) never accepted after 30+ days</h3>
+  <div class="check-name">Guest Accounts</div>
+  <p>Unredeemed invitations are clutter at best, and at worst a link someone else could redeem.</p>
+  
+  <strong>Affected:</strong>
+  <ul>
+    <li>ExtUser@testemail.com (invited 198 days ago)</li>
+  </ul>
+  
+  <div class="fix"><strong>Recommended fix:</strong> Delete guest accounts whose invitations were never accepted.</div>
+</div>
+
+
+
+<h2>What's Working</h2>
+
+<div class="pass-group">MFA</div>
+<ul class="passes">
+  <li>Security Defaults are enabled, so MFA is enforced tenant-wide</li>
+</ul>
+
+<div class="pass-group">Admin Roles</div>
+<ul class="passes">
+  <li>No guest accounts hold admin roles</li>
+</ul>
+
+<div class="pass-group">Secure Score</div>
+<ul class="passes">
+  <li>Microsoft Secure Score is 89%, above the 70% target</li>
+</ul>
+
+
+
+
+<h2>Microsoft Secure Score</h2>
+<p><strong>89%</strong>
+   (50 / 56 points,
+   as of 2026-10-21)</p>
+
+<p>Highest-value improvements recommended by Microsoft:</p>
+<table>
+  <tr><th>Action</th><th>Category</th><th>Points available</th></tr>
+  
+  <tr><td>Ensure user consent to apps accessing company data on their behalf is not allowed</td><td>Identity</td><td>+4.0</td></tr>
+  
+  <tr><td>Designate more than one global admin</td><td>Identity</td><td>+1.0</td></tr>
+  
+  <tr><td>Use least privileged administrative roles</td><td>Identity</td><td>+1.0</td></tr>
+  
+</table>
+
+
+
+<h2>Checks Performed</h2>
+<table>
+  <tr><th>Check</th><th>Status</th></tr>
+  
+  <tr>
+    <td>MFA</td>
+    <td class="ok">Completed</td>
+  </tr>
+  
+  <tr>
+    <td>Admin Roles</td>
+    <td class="ok">Completed</td>
+  </tr>
+  
+  <tr>
+    <td>Guest Accounts</td>
+    <td class="ok">Completed</td>
+  </tr>
+  
+  <tr>
+    <td>Email Authentication</td>
+    <td class="notok">skipped: no custom domains in tenant</td>
+  </tr>
+  
+  <tr>
+    <td>Secure Score</td>
+    <td class="ok">Completed</td>
+  </tr>
+  
+</table>
+
+</body>
+</html>

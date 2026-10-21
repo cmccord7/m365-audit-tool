@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>M365 Security Audit - {{ client }}</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2933; max-width: 900px;
+         margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  h1 { margin-bottom: 4px; }
+  h2 { border-bottom: 2px solid #e4e7eb; padding-bottom: 6px; margin-top: 40px; }
+  .meta { color: #616e7c; font-size: 14px; }
+  .exec { background: #f8fafc; border: 1px solid #e4e7eb; border-radius: 8px;
+          padding: 16px 20px; margin-top: 24px; }
+  .exec p { margin: 6px 0; }
+  .cards { display: flex; gap: 16px; margin: 24px 0; }
+  .card { flex: 1; border-radius: 8px; padding: 16px; text-align: center; color: #fff; }
+  .card .num { font-size: 36px; font-weight: 700; }
+  .Critical { background: #b42318; }
+  .High { background: #dc6803; }
+  .Medium { background: #ca8504; }
+  .finding { border: 1px solid #e4e7eb; border-left: 6px solid; border-radius: 6px;
+             padding: 14px 18px; margin: 16px 0; page-break-inside: avoid; }
+  .finding.sev-Critical { border-left-color: #b42318; }
+  .finding.sev-High { border-left-color: #dc6803; }
+  .finding.sev-Medium { border-left-color: #ca8504; }
+  .badge { display: inline-block; color: #fff; font-size: 12px; font-weight: 600;
+           padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .finding h3 { display: inline; font-size: 17px; }
+  .check-name { color: #616e7c; font-size: 13px; }
+  .fix { background: #f0f7ff; border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
+  .passes { list-style: none; padding-left: 0; }
+  .passes li { padding: 6px 0; border-bottom: 1px solid #f0f2f4; }
+  .passes li::before { content: "\2713"; color: #067647; font-weight: 700; margin-right: 10px; }
+  .pass-group { font-weight: 600; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e7eb; }
+  .ok { color: #067647; font-weight: 600; }
+  .notok { color: #b54708; }
+  @media print { body { margin: 0; } .card, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+
+<h1>Microsoft 365 Security Audit</h1>
+<div class="meta">
+  <strong>{{ client }}</strong> &middot; {{ generated }} &middot; Tenant {{ tenant_id }}
+</div>
+
+<div class="exec">
+  <strong>Executive Summary</strong>
+  {% for para in exec_summary %}<p>{{ para }}</p>{% endfor %}
+</div>
+
+<h2>Summary</h2>
+<div class="cards">
+  {% for sev in ["Critical", "High", "Medium"] %}
+  <div class="card {{ sev }}">
+    <div class="num">{{ summary[sev] }}</div>
+    <div>{{ sev }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>Findings</h2>
+{% if not findings %}
+  <p>No issues found.</p>
+{% endif %}
+{% for f in findings %}
+<div class="finding sev-{{ f.severity }}">
+  <span class="badge {{ f.severity }}">{{ f.severity }}</span>
+  <h3>{{ f.title }}</h3>
+  <div class="check-name">{{ f.check }}</div>
+  <p>{{ f.detail }}</p>
+  {% if f.affected %}
+  <strong>Affected:</strong>
+  <ul>
+    {% for item in f.affected %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <div class="fix"><strong>Recommended fix:</strong> {{ f.remediation }}</div>
+</div>
+{% endfor %}
+
+{% if passes %}
+<h2>What's Working</h2>
+{% for check, items in passes.items() %}
+<div class="pass-group">{{ check }}</div>
+<ul class="passes">
+  {% for item in items %}<li>{{ item }}</li>{% endfor %}
+</ul>
+{% endfor %}
+{% endif %}
+
+{% if secure_score.get("available") %}
+<h2>Microsoft Secure Score</h2>
+<p><strong>{{ secure_score.percent }}%</strong>
+   ({{ "%.0f"|format(secure_score.current) }} / {{ "%.0f"|format(secure_score.max) }} points,
+   as of {{ secure_score.date }})</p>
+{% if secure_score.top_actions %}
+<p>Highest-value improvements recommended by Microsoft:</p>
+<table>
+  <tr><th>Action</th><th>Category</th><th>Points available</th></tr>
+  {% for a in secure_score.top_actions %}
+  <tr><td>{{ a.title }}</td><td>{{ a.category }}</td><td>+{{ a.missing_points }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endif %}
+
+<h2>Checks Performed</h2>
+<table>
+  <tr><th>Check</th><th>Status</th></tr>
+  {% for name, status in check_status.items() %}
+  <tr>
+    <td>{{ name }}</td>
+    <td class="{{ 'ok' if status == 'ok' else 'notok' }}">{{ "Completed" if status == "ok" else status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+</body>
+</html>

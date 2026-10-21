@@ -1,0 +1,13 @@
+# Secrets: never commit
+.env
+clients/*.env
+
+# Client data and generated output
+reports/
+findings*.json
+audit_report*.html
+
+# Python and editor files
+.venv/
+__pycache__/
+.idea/

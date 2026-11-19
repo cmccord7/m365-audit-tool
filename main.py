@@ -13,7 +13,7 @@ from dotenv import dotenv_values
 
 import config
 from graph import GraphClient
-from checks import mfa, admin_roles, guests, email_auth, secure_score
+from checks import mfa, admin_roles, guests, inactive, email_auth, secure_score
 from report import build_report
 
 PROJECT_DIR = Path(__file__).parent
@@ -92,10 +92,15 @@ def admins_without_mfa(details):
 
     no_mfa = {upn.lower() for upn, status, _ in mfa_result["rows"] if status == "NO MFA"}
     global_admins = {ga.lower() for ga in roles_result["global_admins"]}
+    # Only genuinely administrative roles count. Read-only roles (e.g. Attribute Definition Reader)
+    # are skipped so they don't trigger a false 'admin without MFA' alarm.
+    admin_roles = set(roles_result.get("admin_roles", roles_result["roles"].keys()))
 
-    # Collect every role each unprotected user holds: {upn: [role, role, ...]}
+    # Collect every admin role each unprotected user holds: {upn: [role, role, ...]}
     user_roles = {}
     for role_name, members in roles_result["roles"].items():
+        if role_name not in admin_roles:
+            continue
         for m in members:
             upn = m.get("userPrincipalName")
             if upn and upn.lower() in no_mfa:
@@ -148,8 +153,10 @@ def passing_checks(details):
         count = len(a["global_admins"])
         if 2 <= count <= admin_roles.MAX_GLOBAL_ADMINS:
             add("Admin Roles", f"Global Administrator count ({count}) is within the recommended range")
+        admin_role_names = set(a.get("admin_roles", a["roles"].keys()))
         guest_admin = any(mem.get("userType") == "Guest"
-                          for members in a["roles"].values() for mem in members)
+                          for role_name, members in a["roles"].items() if role_name in admin_role_names
+                          for mem in members)
         if not guest_admin:
             add("Admin Roles", "No guest accounts hold admin roles")
 
@@ -160,6 +167,10 @@ def passing_checks(details):
         elif not any(state == "PendingAcceptance" and age is not None and age > guests.STALE_INVITE_DAYS
                      for _, _, state, age in g["rows"]):
             add("Guest Accounts", "No stale guest invitations")
+
+    i = details.get("Inactive Accounts")
+    if i and i.get("available") and not i["findings"]:
+        add("Inactive Accounts", f"Every enabled account has signed in within the last {inactive.INACTIVE_DAYS} days")
 
     e = details.get("Email Authentication")
     if e:
@@ -198,6 +209,7 @@ def run_audit(domains, client):
         ("MFA", lambda: mfa.run(graph)),
         ("Admin Roles", lambda: admin_roles.run(graph)),
         ("Guest Accounts", lambda: guests.run(graph)),
+        ("Inactive Accounts", lambda: inactive.run(graph)),
         ("Email Authentication", lambda: email_auth.run(domains)),
         ("Secure Score", lambda: secure_score.run(graph)),
     ]

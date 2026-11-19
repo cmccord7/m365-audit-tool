@@ -1,2 +1,16 @@
 .env
 findings*.json
+# Secrets: client credential profiles (the template is safe to commit)
+clients/*.env
+!clients/example.env.template
+
+# Audit output can contain client user lists and findings
+reports/
+
+# Python environment and caches (rebuild with pip install)
+.venv/
+__pycache__/
+*.pyc
+
+# PyCharm per-user settings
+.idea/workspace.xml

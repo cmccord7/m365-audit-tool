@@ -125,8 +125,9 @@ def admins_without_mfa(details):
         findings.append({
             "check": "MFA + Admin Roles",
             "severity": "High",
-            "title": f"{len(other_no_mfa)} admin account(s) have no MFA",
-            "detail": "These accounts hold administrative roles and can be signed into with a password alone.",
+            "title": f"{len(other_no_mfa)} privileged account(s) have no MFA",
+            "detail": "These accounts hold roles Microsoft classifies as privileged (they can change or read "
+                      "sensitive tenant settings) and can be signed into with a password alone.",
             "affected": other_no_mfa,
             "remediation": "Register MFA on these accounts, and confirm each role is still needed.",
         })
@@ -142,10 +143,16 @@ def passing_checks(details):
 
     m = details.get("MFA")
     if m:
-        if m["security_defaults"]:
-            add("MFA", "Security Defaults are enabled, so MFA is enforced tenant-wide")
         checked = [row for row in m["rows"] if row[1] != "UNKNOWN"]
-        if checked and all(row[1] == "OK" for row in checked):
+        all_registered = bool(checked) and all(row[1] == "OK" for row in checked)
+        if m["security_defaults"]:
+            # Only claim MFA is enforced when it's actually in place for everyone. Security Defaults alone
+            # just requires users to register MFA the next time they sign in.
+            if all_registered:
+                add("MFA", "Security Defaults are enabled and every user has MFA registered, so MFA is enforced tenant-wide")
+            else:
+                add("MFA", "Security Defaults are enabled, so users must set up MFA at their next sign-in")
+        elif all_registered:
             add("MFA", f"All {len(checked)} users have an MFA method registered")
 
     a = details.get("Admin Roles")

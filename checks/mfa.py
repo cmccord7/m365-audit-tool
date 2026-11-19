@@ -66,11 +66,19 @@ def run(graph):
             no_mfa.append(user["userPrincipalName"])
 
     if no_mfa:
+        if security_defaults_on:
+            # Security Defaults only forces MFA *registration* at the next sign-in. Until then, whoever
+            # signs in first with the password (possibly an attacker) gets to register their own MFA method.
+            detail = ("Security Defaults will prompt these users to set up MFA at their next sign-in, but "
+                      "until they do, anyone who signs in first with the password can register their own "
+                      "MFA method and take over the account.")
+        else:
+            detail = "These accounts can be signed into with a password alone."
         findings.append({
             "check": "MFA",
             "severity": "Critical",
             "title": f"{len(no_mfa)} user(s) have no MFA method registered",
-            "detail": "These accounts can be signed into with a password alone.",
+            "detail": detail,
             "affected": no_mfa,
             "remediation": "Require these users to register Microsoft Authenticator, then enforce MFA "
                            "via Security Defaults or Conditional Access.",

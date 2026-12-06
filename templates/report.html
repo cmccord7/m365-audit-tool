@@ -36,7 +36,9 @@
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e7eb; }
   .ok { color: #067647; font-weight: 600; }
   .notok { color: #b54708; }
-  @media print { body { margin: 0; } .card, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media print { body { margin: 0; } .card, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                 /* Keep each section heading on the same page as its first item (no orphaned 'Findings' title) */
+                 h2 { break-after: avoid; page-break-after: avoid; } }
 </style>
 </head>
 <body>

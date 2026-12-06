@@ -29,8 +29,8 @@ All permissions are read-only. The tool never changes tenant settings.
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/m365-security-audit-tool.git
-cd m365-security-audit-tool
+git clone https://github.com/cmccord7/m365-audit-tool.git
+cd m365-audit-tool
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
